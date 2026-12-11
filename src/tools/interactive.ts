@@ -194,6 +194,23 @@ Returns:
             );
           } else {
             await session.page.mouse.wheel(deltaX, deltaY);
+            // mouse.wheel is dispatched asynchronously: it returns before the page has applied the scroll.
+            // Wait until the scroll position stops changing so the returned position reflects the scroll.
+            await session.page.evaluate(() => new Promise<void>((resolve) => {
+              const SETTLE_FRAMES = 3;
+              const TIMEOUT_MS = 2000;
+              const startedAt = performance.now();
+              let last = `${window.scrollX},${window.scrollY}`;
+              let stable = 0;
+              const tick = () => {
+                const now = `${window.scrollX},${window.scrollY}`;
+                stable = now === last ? stable + 1 : 0;
+                last = now;
+                if (stable >= SETTLE_FRAMES || performance.now() - startedAt > TIMEOUT_MS) { resolve(); return; }
+                requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            }));
           }
         }
 
