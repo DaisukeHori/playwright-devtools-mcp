@@ -100,6 +100,11 @@ export async function callTool(
     error?: { code: string; message: string };
   };
 
+  // browser_launch failure: show the reason (otherwise callers die on null session_id)
+  if (toolName === "browser_launch" && !parsed.success) {
+    console.error(`[test-utils] browser_launch failed: ${JSON.stringify(parsed.error ?? parsed)}`);
+  }
+
   // Inject hasImage flag into data
   if (hasImage && parsed.data) {
     parsed.data.hasImage = true;

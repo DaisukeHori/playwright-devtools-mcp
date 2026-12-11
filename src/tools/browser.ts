@@ -29,7 +29,7 @@ Returns:
         user_agent: z.string().optional().describe("Custom User-Agent string"),
         locale: z.string().default("ja-JP").describe("Browser locale"),
         timezone: z.string().default("Asia/Tokyo").describe("Timezone ID"),
-        extra_headers: z.record(z.string()).optional().describe("Extra HTTP headers"),
+        extra_headers: z.record(z.string(), z.string()).optional().describe("Extra HTTP headers"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
